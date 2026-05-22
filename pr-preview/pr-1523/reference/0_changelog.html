@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Changelog &mdash; Model Optimizer 0.0.1.dev1+g3cef8ce03</title>
+  <title>Changelog &mdash; Model Optimizer 0.0.1.dev1+g26e8c5d5b</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=e59714d7" />
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -170,6 +170,8 @@
 </ul>
 </li>
 <li><p>Deprecated GradNAS pruning algorithm as it is not actively maintained and supports very limited and old models. It is recommended to use Minitron or Puzzletron pruning for LLM models. Also deprecates related <code class="docutils literal notranslate"><span class="pre">examples/chained_optimizations</span></code> directory.</p></li>
+<li><p>Model-specific PTQ <code class="docutils literal notranslate"><span class="pre">quant_cfg</span></code> adjustments previously hardcoded in <code class="docutils literal notranslate"><span class="pre">examples/llm_ptq/</span></code> (<code class="docutils literal notranslate"><span class="pre">build_quant_cfg</span></code> / <code class="docutils literal notranslate"><span class="pre">mono_quantize</span></code>) for gemma, mpt, phi4mm, and Nemotron VL are now opt-in <strong>model-specific recipes</strong> under <code class="docutils literal notranslate"><span class="pre">modelopt_recipes/huggingface/&lt;model_type&gt;/ptq/</span></code>. Any adjustment specific to a model type or instance must live in that model’s recipe; the bare <code class="docutils literal notranslate"><span class="pre">--qformat</span></code> path produces only the generic numerics. Pass <code class="docutils literal notranslate"><span class="pre">--recipe</span> <span class="pre">huggingface/&lt;model_type&gt;/ptq/&lt;recipe&gt;</span></code> to apply the model’s recipe. Covers gemma/mpt <code class="docutils literal notranslate"><span class="pre">w4a8_awq</span></code> (<code class="docutils literal notranslate"><span class="pre">awq_lite</span></code> <code class="docutils literal notranslate"><span class="pre">alpha_step=1</span></code>), gemma <code class="docutils literal notranslate"><span class="pre">int8_sq</span></code> (SmoothQuant <code class="docutils literal notranslate"><span class="pre">alpha=0.5</span></code>), phi4mm speech/audio/image/vision exclusions, and Nemotron VL vision-branch exclusions. All shipped recipes also enable FP8 KV-cache cast. MTP dynamic layer exclusion and <code class="docutils literal notranslate"><span class="pre">is_nemotron_vl</span></code> detection remain in Python.</p></li>
+<li><p>The Step3.5-Flash recipe moved from <code class="docutils literal notranslate"><span class="pre">modelopt_recipes/models/Step3.5-Flash/nvfp4-mlp-only.yaml</span></code> (0.44) to <code class="docutils literal notranslate"><span class="pre">modelopt_recipes/huggingface/step3p5/Step3.5-Flash/ptq/nvfp4-mlp-only.yaml</span></code> to match the <code class="docutils literal notranslate"><span class="pre">huggingface/&lt;model_type&gt;/ptq/</span></code> layout convention. Update <code class="docutils literal notranslate"><span class="pre">--recipe</span></code> paths accordingly.</p></li>
 </ul>
 <p><strong>New Features</strong></p>
 <ul class="simple">
