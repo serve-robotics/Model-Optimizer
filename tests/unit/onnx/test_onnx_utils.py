@@ -343,6 +343,27 @@ def test_duplicate_shared_constants_preserves_and_materializes_external_data(tmp
         )
 
 
+def test_duplicate_shared_constants_skips_large_initializers():
+    large = make_tensor("large", onnx.TensorProto.FLOAT, [2048], np.zeros(2048, np.float32))
+    graph = make_graph(
+        [
+            make_node("Add", ["input", "large"], ["intermediate"]),
+            make_node("Add", ["intermediate", "large"], ["output"]),
+        ],
+        "shared_large_initializer",
+        [make_tensor_value_info("input", onnx.TensorProto.FLOAT, [2048])],
+        [make_tensor_value_info("output", onnx.TensorProto.FLOAT, [2048])],
+        initializer=[large],
+    )
+    model = make_model(graph)
+
+    result, modified = onnx_utils.duplicate_shared_constants(model)
+
+    assert not modified
+    assert [node.input[1] for node in result.graph.node] == ["large", "large"]
+    assert [initializer.name for initializer in result.graph.initializer] == ["large"]
+
+
 def test_duplicate_shared_constants_fast_path_returns_original_model():
     shared = _make_external_initializer("single_use")
     graph = make_graph(

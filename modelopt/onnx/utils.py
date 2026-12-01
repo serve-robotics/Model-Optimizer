@@ -600,6 +600,9 @@ def name_onnx_nodes(graph: onnx.GraphProto) -> bool:
     return is_modified
 
 
+_MAX_DUPLICATED_CONSTANT_BYTES = 4096
+
+
 def duplicate_shared_constants(onnx_model: onnx.ModelProto) -> tuple[onnx.ModelProto, bool]:
     """Duplicate constant tensors if they are shared."""
     graph = onnx_model.graph
@@ -610,7 +613,17 @@ def duplicate_shared_constants(onnx_model: onnx.ModelProto) -> tuple[onnx.ModelP
             if input_name in use_counts:
                 use_counts[input_name] += 1
 
-    shared_names = {name for name, count in use_counts.items() if count > 1}
+    # Large initializers (weights) are shared on purpose; duplicating them would grow the model
+    # by one copy per consumer. Only small constants (indices, axes, shapes) are duplicated.
+    def _nbytes(initializer: onnx.TensorProto) -> int:
+        dtype = onnx.helper.tensor_dtype_to_np_dtype(initializer.data_type)
+        return int(np.prod(initializer.dims, dtype=np.int64)) * np.dtype(dtype).itemsize
+
+    shared_names = {
+        name
+        for name, count in use_counts.items()
+        if count > 1 and _nbytes(initializers[name]) <= _MAX_DUPLICATED_CONSTANT_BYTES
+    }
     if not shared_names:
         return onnx_model, False
 
